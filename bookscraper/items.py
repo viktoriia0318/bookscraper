@@ -19,7 +19,7 @@ class BookItem(scrapy.Item):
     price_excl_tax = scrapy.Field()
     price_incl_tax = scrapy.Field()
     tax = scrapy.Field()
-    avalability = scrapy.Field()
+    availability = scrapy.Field()
     category = scrapy.Field()
     stars = scrapy.Field()
     description = scrapy.Field()
