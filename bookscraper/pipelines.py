@@ -1,4 +1,5 @@
 from itemadapter import ItemAdapter
+import mysql.connector
 
 
 class BookscraperPipeline:
@@ -44,3 +45,65 @@ class BookscraperPipeline:
             adapter["stars"] = mapping.get(stars.strip().lower(), 0)
 
         return item
+
+
+class SaveToMySQLPipeline:
+    def __init__(self):
+        self.conn = mysql.connector.connect(
+            host="localhost",
+            user="root",
+            password="vg25680872"
+        )
+
+        self.cur = self.conn.cursor()
+
+        # create database if missing
+        self.cur.execute("CREATE DATABASE IF NOT EXISTS books")
+        self.cur.execute("USE books")
+
+        # create table
+        self.cur.execute("""
+            CREATE TABLE IF NOT EXISTS books (
+                id INT NOT NULL AUTO_INCREMENT,
+                url VARCHAR(500),
+                title TEXT,
+                product_type VARCHAR(255),
+                price_excl_tax DECIMAL(10,2),
+                price_incl_tax DECIMAL(10,2),
+                tax DECIMAL(10,2),
+                price DECIMAL(10,2),
+                availability INT,
+                stars INT,
+                category VARCHAR(255),
+                description TEXT,
+                PRIMARY KEY(id)
+            )
+        """)
+
+        self.conn.commit()
+    def process_item(self, item, spider):
+        self.cur.execute("""
+            INSERT INTO books (
+                url, title, product_type, price_excl_tax, price_incl_tax, tax, price,
+                availability, stars, category, description
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """, (
+            item.get("url"),
+            item.get("title"),
+            item.get("product_type"),
+            item.get("price_excl_tax"),
+            item.get("price_incl_tax"),
+            item.get("tax"),
+            item.get("price"),
+            item.get("availability"),
+            item.get("stars"),
+            item.get("category"),
+            item.get("description"),
+        ))
+
+        self.conn.commit()
+        return item
+
+    def close_spider(self, spider):
+        self.cur.close()
+        self.conn.close()

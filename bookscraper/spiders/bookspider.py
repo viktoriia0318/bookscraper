@@ -6,6 +6,11 @@ class BookspiderSpider(scrapy.Spider):
     name = "bookspider"
     allowed_domains = ["books.toscrape.com"]
     start_urls = ["http://books.toscrape.com/"]
+    custom_settigns = {"FEED" : {"booksdata.json" : {
+        "format" : "json",
+        "overwrite" : True
+    }}}
+
 
     def parse(self, response):
         books = response.css("article.product_pod")
