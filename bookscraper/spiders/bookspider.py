@@ -1,4 +1,5 @@
 import scrapy
+from bookscraper.items import BookItem
 
 
 class BookspiderSpider(scrapy.Spider):
@@ -19,7 +20,7 @@ class BookspiderSpider(scrapy.Spider):
             yield response.follow(next_page_url, callback=self.parse)
 
     def parse_book(self, response):
-        book_item = {}
+        book_item = BookItem()
         table_rows = response.css("table tr")
 
         book_item["url"] = response.url
