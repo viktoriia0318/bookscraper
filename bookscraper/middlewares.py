@@ -4,6 +4,7 @@
 # https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 
 from scrapy import signals
+import random
 
 # useful for handling different item types with a single interface
 from itemadapter import is_item, ItemAdapter
@@ -101,3 +102,67 @@ class BookscraperDownloaderMiddleware:
 
     def spider_opened(self, spider):
         spider.logger.info('Spider opened: %s' % spider.name)
+
+import random
+import requests
+from urllib.parse import urlencode
+
+
+class ScrapeOpsFakeUserAgentMiddleware:
+    @classmethod
+    def from_crawler(cls, crawler):
+        return cls(crawler.settings)
+
+    def __init__(self, settings):
+        # Settings
+        self.scrapeops_api_key = settings.get('SCRAPEOPS_API_KEY')
+
+        self.scrapeops_endpoint = settings.get(
+            'SCRAPEOPS_FAKE_USER_AGENT_ENDPOINT',
+            'https://headers.scrapeops.io/v1/user_agents'
+        )
+
+        # Enabled flag (default True if not set)
+        self.enabled = settings.getbool('SCRAPEOPS_FAKE_USER_AGENT_ENABLED', True)
+
+        # Optional number of results
+        self.num_results = settings.getint('SCRAPEOPS_NUM_RESULTS', 50)
+
+        # Storage
+        self.user_agents_list = []
+
+        # Disable if no API key
+        if not self.scrapeops_api_key:
+            self.enabled = False
+            return
+
+        # Fetch list
+        self._get_user_agents_list()
+
+    def _get_user_agents_list(self):
+        payload = {'api_key': self.scrapeops_api_key}
+        if self.num_results:
+            payload['num_results'] = self.num_results
+
+        response = requests.get(self.scrapeops_endpoint, params=payload, timeout=10)
+
+        response.raise_for_status()
+        json_response = response.json()
+        self.user_agents_list = json_response.get('result', [])
+
+    def _get_random_fake_user_agent(self):
+        if not self.user_agents_list:
+            return None
+        return random.choice(self.user_agents_list)
+
+    def process_request(self, request, spider):
+        if not self.enabled:
+            return None
+
+        fake_user_agent = self._get_random_fake_user_agent()
+        if fake_user_agent:
+            request.headers['User-Agent'] = fake_user_agent
+            print("**************")
+            print(request.headers['User-Agent'])
+
+        return None

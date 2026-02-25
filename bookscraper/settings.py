@@ -50,9 +50,15 @@ ROBOTSTXT_OBEY = True
 
 # Enable or disable downloader middlewares
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
-#DOWNLOADER_MIDDLEWARES = {
+SCRAPEOPS_API_KEY = "70e2909d-634c-4546-b79a-878ccd875e8d"
+SCRAPEOPS_FAKE_USER_AGENT_ENABLED = True
+SCRAPEOPS_NUM_RESULTS = 50
+SCRAPEOPS_FAKE_USER_AGENT_ENDPOINT = 'http://headers.scrapeops.io/v1/user-agents' 
+DOWNLOADER_MIDDLEWARES = {
 #    'bookscraper.middlewares.BookscraperDownloaderMiddleware': 543,
-#}
+     'bookscraper.middlewares.ScrapeOpsFakeUserAgentMiddleware' : 400,
+}
+
 
 # Enable or disable extensions
 # See https://docs.scrapy.org/en/latest/topics/extensions.html
@@ -64,7 +70,7 @@ ROBOTSTXT_OBEY = True
 # See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
 ITEM_PIPELINES = {
     'bookscraper.pipelines.BookscraperPipeline': 300,
-    'bookscraper.pipelines.SaveToMySQLPipeline': 400
+   # 'bookscraper.pipelines.SaveToMySQLPipeline': 400
 }
 
 # Enable and configure the AutoThrottle extension (disabled by default)
