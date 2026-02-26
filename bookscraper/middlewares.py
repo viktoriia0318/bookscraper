@@ -166,3 +166,32 @@ class ScrapeOpsFakeUserAgentMiddleware:
             print(request.headers['User-Agent'])
 
         return None
+
+import base64
+
+class ProxyMiddleware:
+    @classmethod
+    def from_crawler(cls, crawler):
+        return cls(crawler.settings)
+
+    def __init__(self, settings):
+        self.proxy_username = settings.get('PROXY_USERNAME')
+        self.proxy_password = settings.get('PROXY_PASSWORD')
+        self.proxy_endpoint = settings.get('PROXY_ENDPOINT')
+        self.proxy_port = settings.get('PROXY_PORT')
+
+    
+
+    def process_request(self, request, spider):
+        
+
+        user_credentials = f"{self.proxy_username}:{self.proxy_password}"
+        basic_authentication = "Basic " + base64.b64encode(
+            user_credentials.encode("utf-8")
+        ).decode("utf-8")
+
+        host = f"http://{self.proxy_endpoint}:{self.proxy_port}"
+        request.meta["proxy"] = host
+        request.headers["Proxy-Authorization"] = basic_authentication
+
+        return None

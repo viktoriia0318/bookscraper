@@ -50,13 +50,24 @@ ROBOTSTXT_OBEY = True
 
 # Enable or disable downloader middlewares
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
+
+
 SCRAPEOPS_API_KEY = "70e2909d-634c-4546-b79a-878ccd875e8d"
 SCRAPEOPS_FAKE_USER_AGENT_ENABLED = True
 SCRAPEOPS_NUM_RESULTS = 50
 SCRAPEOPS_FAKE_USER_AGENT_ENDPOINT = 'http://headers.scrapeops.io/v1/user-agents' 
+
+#smartproxy.com
+PROXY_USERNAME ='username'
+PROXY_PASSWORD = 'password'
+PROXY_ENDPOINT = 'endpoint'
+PROXY_PORT = 'port'
+
 DOWNLOADER_MIDDLEWARES = {
 #    'bookscraper.middlewares.BookscraperDownloaderMiddleware': 543,
      'bookscraper.middlewares.ScrapeOpsFakeUserAgentMiddleware' : 400,
+ #     'bookscraper.middlewares.roxyMiddleware' : 350
+
 }
 
 
